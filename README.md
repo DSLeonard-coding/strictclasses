@@ -1,8 +1,8 @@
 Basically this allows python classes where all attributes are declared up top and enforeced.
-No mispelled assignments are possible, no declarations in random places, no (accidental) shadowing of class variables
+No mispelled assignments are possible, no declarations in random places, no (accidental) shadowing of class variables.
 It uses the dataclass syntax for declaration and uses the resulting dataclass dictionary as the basis for some of the enforcement.
 
-Testclass.py implements a base class and derived class and runs 4 tests, one on each with protections off and on, and then runs timing tests on the base class versions.
+Testclass.py implements a base class and derived class and runs four tests, one on each with protections off and on, and then runs timing tests on the base class versions.
 
 Details, from the strictdataclass docstring:
 
