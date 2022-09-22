@@ -39,7 +39,7 @@ from textwrap import dedent
 
 
 #def strictdataclass(cls):
-def strictdataclass(in_cls=None,*args,**kwargs):
+def strictdataclass(in_cls=None, *args, **kwargs):
     """ The @strictdataclass decorator
     
     Provides full dataclass functionality and adds checks for writing to undeclared or const (all caps) 
@@ -60,6 +60,10 @@ def strictdataclass(in_cls=None,*args,**kwargs):
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
     
+    Notes:
+    As for @dataclass, @strictdataclass uses __post_init__ (not __init__) for user initializations.  However most simple initializations
+    should be done in the declaration, using the auto-generated __init__.
+    
     Inheritance:
     It works, but derived class should only use the @dataclass decorator, probably with the same options for best luck.
     This is probably a bug, sort of.  But everything strictclass needs is inherited from the baseclass anyway.
@@ -71,20 +75,21 @@ def strictdataclass(in_cls=None,*args,**kwargs):
     Presently does not prevent shadowing base ClassVars with derived class instance variable.
     Requires fetching base-class annotations, on TODO list.
 
-    """ 
-    strict_args={"strict_names":True,"strict_const":False}
-    _ID=int("ea00314cf7344ccc8065d6bdf89d60bf",16)  # More unique than metaclass name
+    """
+    strict_args = {"strict_names": True, "strict_const": False}
+    _ID = int("ea00314cf7344ccc8065d6bdf89d60bf", 16)  # More unique than metaclass name
+
     def build_validate():
         """ A function object to piecewise string-together the __setattr validator based on decorator args 
         
         Keeps extra runtime logic out of the validator.  This part is far easier in C++ :P"""
-        
-        funcstring=dedent("""
+
+        funcstring = dedent("""
             def validate(self, name, value):
                 pass  # minimal implementation
             """)
-        if ("strict_names" in strict_args) and (strict_args["strict_names"]==True):
-            funcstring+=dedent(f"""
+        if ("strict_names" in strict_args) and (strict_args["strict_names"] == True):
+            funcstring += dedent(f"""
             # This comment forces the indent level :P
                 #if ( name != "_initialized"): # and hasattr(self,"_initialized")):
                 is_error=False
@@ -103,14 +108,14 @@ def strictdataclass(in_cls=None,*args,**kwargs):
                         raise NameError("strictdataclass() prevented setting undefined variable: "+name+" in "+type(self).__name__+
                         "\\n    Use strict_names=False to disable this check\\n")
             """)
-        if ("strict_const" in strict_args) and (strict_args["strict_const"]==True):
+        if ("strict_const" in strict_args) and (strict_args["strict_const"] == True):
             #  Alternatively could use a field metadata tag to define constantness? (possible option)
-            # or ( "const" in self.__dataclass_fields__[name].metadata   and self.__dataclass_fields__[name].metadata["const"] ) 
+            # or ( "const" in self.__dataclass_fields__[name].metadata   and self.__dataclass_fields__[name].metadata["const"] )
             #
-            #We come here once in the instance __init__, but for some reason the attribute is already set in __new__. 
+            #We come here once in the instance __init__, but for some reason the attribute is already set in __new__.
             #Need to allow the init pass but block future ones.  On first pass value IS(not just ==) name[value].
             #So just allow all self-assignment. Easier than injecting a __post_init__ toggle.
-            funcstring+=dedent("""
+            funcstring += dedent("""
             # 
                 if name.isupper():
                     if (getattr(self, name) is not value):
@@ -118,68 +123,71 @@ def strictdataclass(in_cls=None,*args,**kwargs):
                         raise TypeError("strictdataclass() prevented modification of const variable "+name+" in "+type(self).__name__+
                         "\\n    Use strict_const=False to disable this check\\n")
         """)
+
         class Validate():
-            """ The home our validator is be born (exec'ed) in:  """ 
-    
+            """ The home our validator is be born (exec'ed) in:  """
+
             def __new__(cls):
-                obj=object.__new__(cls)
-                obj.__dict__["name"]=""  # a fake variable seems to make it warm and cozy.
-                exec(funcstring,obj.__dict__) # A bed to lie in: Adds validate as a method.
+                obj = object.__new__(cls)
+                obj.__dict__["name"] = ""  # a fake variable seems to make it warm and cozy.
+                exec(funcstring, obj.__dict__)  # A bed to lie in: Adds validate as a method.
                 return obj
         return Validate().validate
-    
+
     def _strict_attr(func):
         """ Wrap @strictdataclass validation around the passed instance __setattr__()"""
-                
+
         def _wrapper(self, name, value):
             validate(self, name, value)
             func(self, name, value)
         return _wrapper
-    
+
     def _default_setattr(self, name, value):
-        super(self.__class__,self).__setattr__(name, value)  # default setter
+        super(self.__class__, self).__setattr__(name, value)  # default setter
 
     class StrictClass(type):
-        class_ID=_ID
+        class_ID = _ID
         """ Metaclass wrapper for the strictdataclass decorator
         
         Input is a dataclass class object (not instance object and not raw class)"""
         #The metaclass __setattr__() sets/validates our decorated-class variables.
-        def __setattr__(instance_cls, name, value):
-            validate(instance_cls,name,value)  
-            super().__setattr__(name,value)
-                
-        #Add the validator to new instance __setattr__() to check instance variables:       
-        def __new__(meta_cls, name, bases, dict):
+
+        def __setattr__(self, name, value):
+            validate(self, name, value)
+            super().__setattr__(name, value)
+
+        #Add the validator to new instance __setattr__() to check instance variables:
+        def __new__(self, name, bases, dict):  # @ReservedAssignment
             if not '__setattr__' in dict:
-                dict['__setattr__']=_default_setattr
-            newattr=_strict_attr(dict['__setattr__'])
+                dict['__setattr__'] = _default_setattr  # @ReservedAssignment
+            newattr = _strict_attr(dict['__setattr__'])
             del dict['__setattr__']
-            dict['__setattr__']=newattr
-            return super().__new__(meta_cls, name, bases, dict)
+            dict['__setattr__'] = newattr  # @ReservedAssignment
+            return super().__new__(self, name, bases, dict)
 
     if (in_cls):
-    # No args to dataclass: We ARE the decorator.
-    # If no args, dataclass will give us default-decorated class that we wrap and return
-        validate=build_validate()  # the args ready.  Build the validator.
+        # No args to dataclass: We ARE the decorator.
+        # If no args, dataclass will give us default-decorated class that we wrap and return
+        validate = build_validate()  # the args ready.  Build the validator.
         dc_cls = dataclass(in_cls)
-        return StrictClass(dc_cls.__name__,dc_cls.__bases__, dict(dc_cls.__dict__))
+        return StrictClass(dc_cls.__name__, dc_cls.__bases__, dict(dc_cls.__dict__))
     else:
-    # Args passed to dataclass:  We RETURN a decorator.   
-    # dataclass now constructs/returns a qualified decorator, not a decorated class. 
-    # So we return an extended decorator, which when called applies to the class cls
-    # Obviously :P  ;)
+        # Args passed to dataclass:  We RETURN a decorator.
+        # dataclass now constructs/returns a qualified decorator, not a decorated class.
+        # So we return an extended decorator, which when called applies to the class cls
+        # Obviously :P  ;)
         for arg in list(kwargs.keys()):
-            if search("^strict_",arg):
-            #intercept our own arguments because they bork dataclass.
+            if search("^strict_", arg):
+                #intercept our own arguments because they bork dataclass.
                 if arg in strict_args:
-                    strict_args[arg]=kwargs[arg]
+                    strict_args[arg] = kwargs[arg]
                     del kwargs[arg]
-                else: 
+                else:
                     raise NameError(f"Invalid strict_* arg: {arg} passed to strictdataclass")
-        validate=build_validate()  # the args ready.  Build the validator.
+        validate = build_validate()  # the args ready.  Build the validator.
+
         def return_decorator(cls):
-            dc_cls = dataclass(*args,**kwargs)
+            dc_cls = dataclass(*args, **kwargs)
             dc_cls = dc_cls(cls)
-            return StrictClass(dc_cls.__name__,dc_cls.__bases__, dict(dc_cls.__dict__))
+            return StrictClass(dc_cls.__name__, dc_cls.__bases__, dict(dc_cls.__dict__))
         return return_decorator

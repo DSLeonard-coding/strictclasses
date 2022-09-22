@@ -13,7 +13,7 @@ Details, from the strictdataclass docstring:
     of the same name.  Other checks could also be available if you live in the future. General wisdom is private 
     enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their class.
     
-    Note: dataclasses provide uniform attribute declaration, comparisson methods, etc.
+    Note: dataclasses provide uniform attribute declaration and initialization, comparisson methods, etc.
     
     Apply it like:
     @strictdataclass(args)
@@ -25,6 +25,10 @@ Details, from the strictdataclass docstring:
     strict_const: bool   Check for assignment to UPERCASE attributes.  Defualt: False
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
+    
+    Notes:
+    As for @dataclass, @strictdataclass uses __post_init__ (not __init__) for user initializations.  However most simple initializations
+    should be done in the declaration, using the auto-generated __init__.
     
     Inheritance:
     It works, but derived class should only use the @dataclass decorator, probably with the same options for best luck.
@@ -38,5 +42,4 @@ Details, from the strictdataclass docstring:
     Requires fetching base-class annotations, on TODO list.
 
     """ 
-
-
+    

@@ -37,11 +37,11 @@ from typing import ClassVar
 global testclass
 global derived
 
-def make_testclass(const,names,use_derived): 
+
+def make_testclass(const, names, use_derived):
     """Test a strictdataclass decorated object with or without a derived class and const or name checking"""
-    
-    
-    @strictdataclass(strict_const=const,strict_names=names)
+
+    @strictdataclass(strict_const=const, strict_names=names)
     class testclass():
         #class testclass():
         #Private  variables to be indirectly initialized
@@ -49,15 +49,15 @@ def make_testclass(const,names,use_derived):
         _state2_private_noinit: str    =  field(init=False, compare=False)
         # Initialized by logic toggle or direct access (customization?):
         state3_public_noinit: str      = field(init=False, repr=False)
-    
+
         a_classvar: ClassVar[int]      =  5  # same for all instances.
         A_CONST: int                   =  5
-    
+
         #public instance attributes:
         state2_is_asleep: bool         = True
         state1_has_bacon: bool         = False
         state3_is_hot: bool            = True
-    
+
         # Who needs property setters.  This is easier anyway:
         def __setattr__(self, name, value):
             super(testclass, self).__setattr__(name, value)  # default setter
@@ -76,7 +76,7 @@ def make_testclass(const,names,use_derived):
                     self.state3_public_noinit: str = "Call the Fire Dept.!"
                 else:
                     self.state3_public_noinit: str = "Check for frost bite"
-    
+
         def __post_init__(self, *args, **kwargs):
 
             try:
@@ -95,7 +95,7 @@ def make_testclass(const,names,use_derived):
                 print("PREVENTED: Initializing undeclared attribute in __post_init__\n")
             else:
                 print("ALLOWED: Initializing undeclared attribute in __post_init__\n ")
-                
+
             #Check if editing class var from instance fools the filter:
             try:
                 self.__class__.a_classvar = 10
@@ -108,16 +108,15 @@ def make_testclass(const,names,use_derived):
     #derived=strictdataclass(testclass,strict_const=const,strict_names=names)
 
     #Let's make the test slightly more interesting, a derived class with its own stuff.
-    
+
 #    @strictdataclass(strict_const=const,strict_names=True)
     @dataclass()
     class derived(testclass):
-        derived_classvar: ClassVar[int]  =0
+        derived_classvar: ClassVar[int]  = 0
         A_DERIVED_CONST: int             =  5
 #        a_derived_var: int               = field(init=True,default=5)
         _state4_private_noinit: str      = field(init=False, repr=False)
         state4_is_walking: bool          = True
-
 
         def __setattr__(self, name, value):
             super().__setattr__(name, value)  # default setter
@@ -127,21 +126,19 @@ def make_testclass(const,names,use_derived):
                 else:
                     self._state4_private_noinit = "This is relaxing."
 
-
     if (use_derived):
         return(derived())
     else:
         return(testclass())
-        
-    
-    
-def test(const,names,use_derived): #test a strictdataclass decorated object:
 
-    x=make_testclass(const,names,use_derived)
 
-    print ("               Some strictness checks during Init: \n")    
+def test(const, names, use_derived):  # test a strictdataclass decorated object:
 
-   #See if simple things work:
+    x = make_testclass(const, names, use_derived)
+
+    print("               Some strictness checks during Init: \n")
+
+    #See if simple things work:
     print("                Testing basic class operation, \n")
     print("Expect True and three different temperature reports:")
     print("state2_is_asleep: ", x.state2_is_asleep)
@@ -152,16 +149,16 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
     #Set temp directly:
     x.state3_public_noinit = "We're comfortably warm."
     print("state3_public_noinit: ", x.state3_public_noinit)
-    
+
     x.__class__.a_classvar = 10
     #print a classvar
     if (x.__class__.a_classvar == 10):
-        print("Successfully modified class variable")  
+        print("Successfully modified class variable")
 
     #print classvar via an instance:
-    if (x.a_classvar == 10):         
+    if (x.a_classvar == 10):
         print("Successfully read class variable via instance\n")
-    
+
     print("               More strictness checks\n")
     #Test shadowing a class variable:
     try:
@@ -171,14 +168,13 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
         print("PREVENTED: Shadowing a class variable\n")
     else:
         print("ALLOWED:Shadowing a class variable\n ")
-    if(x.a_classvar == 20 ):         
-       print("Verified that shadow variable was set on instance")
+    if(x.a_classvar == 20):
+        print("Verified that shadow variable was set on instance")
     if (x.__class__.a_classvar == 10):
-       print("Verified that class variable was shadowed, not modified\n") 
+        print("Verified that class variable was shadowed, not modified\n")
 
 #    exit(0)
 
-    
     # Test writing to a constant:
     try:
         x.A_CONST = 7
@@ -187,7 +183,7 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
         print("PREVENTED: writing to a constant\n")
     else:
         print("ALLOWED: writing to a constant\n ")
-    
+
     #Test writing to non-existent class variable
     try:
         x.__class__.a_cassvar = 8                # Oops mispelled!
@@ -196,7 +192,7 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
         print("PREVENTED: writing to undeclared class variable\n")
     else:
         print("ALLOWED: writing to undeclared class variable\n ")
-    
+
     #Test writing to a non-existent instance variable
     try:
         x.testvar = 7
@@ -206,9 +202,8 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
     else:
         print("ALLOWED: writing to undeclared instance variable\n ")
 
-
     #Test these only if testing the derived class:
-    if (hasattr(x.__class__,"derived_classvar")): #effectively checks for the derived class
+    if (hasattr(x.__class__, "derived_classvar")):  # effectively checks for the derived class
         try:
             x.derived_classvar = 7               # Creates an instance variable!!!
         except NameError as err:
@@ -217,42 +212,40 @@ def test(const,names,use_derived): #test a strictdataclass decorated object:
         else:
             print("ALLOWED:Shadowing a DERIVED class variable\n ")
         try:
-            x.A_DERIVED_CONST=7
+            x.A_DERIVED_CONST = 7
         except TypeError as err:
             print(err)
             print("PREVENTED:  writing to constant variable added in derived class\n")
         else:
             print("ALLOWED: writing to constant variable added in derived class\n ")
-            
 
 
 #    print (x.A_DERIVED_CONST)
 #    x.a_derived_var=7
-    
+
+
 print("\n\n\n********Testing base classs with checks disabled******************\n\n\n")
-test(const=False,names=False,use_derived=False)
+test(const=False, names=False, use_derived=False)
 print("\n\n\n********Testing base class with checks enabled******************\n\n\n")
-test(const=True,names=True,use_derived=False)
+test(const=True, names=True, use_derived=False)
 print("\n\n\n********Testing DERIVED classs with checks disabled******************\n\n\n")
-test(const=False,names=False,use_derived=True)
+test(const=False, names=False, use_derived=True)
 print("\n\n\n********Testing DERIVED class with checks enabled******************\n\n\n")
-test(const=True,names=True,use_derived=True)
+test(const=True, names=True, use_derived=True)
 
 
 print("Running performance test, same tests, 5000 times, base class only. Results fluctuate:")
 with contextlib.redirect_stdout(None):
-    t0=time.time()
-    for i in range(0,5000):
-      test(const=False,names=False,use_derived=False)
-    t1=time.time()
-    dt=t1-t0
+    t0 = time.time()
+    for i in range(0, 5000):
+        test(const=False, names=False, use_derived=False)
+    t1 = time.time()
+    dt = t1-t0
 print("time without checks: ", dt)
 with contextlib.redirect_stdout(None):
-    t0=time.time()
-    for i in range(0,5000):
-      test(const=True,names=True,use_derived=False)
-    t1=time.time()
-    dt=t1-t0
+    t0 = time.time()
+    for i in range(0, 5000):
+        test(const=True, names=True, use_derived=False)
+    t1 = time.time()
+    dt = t1-t0
 print("time with checks: ", dt)
-    
-    
