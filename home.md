@@ -101,7 +101,7 @@ class Vehicle_4:
     wheels  : InitVar[int]                                 # Need a variable for dataclasses __init__ framework.   
     _wheels : int = field(init=True,default=2,repr=False)  # now initialized
 
-    def __post_init__(self,wheels):   # override the init:
+    def __post_init__(self,wheels):  
         if not isinstance(wheels, property):  # wheels attribute and property clash a bit.
             self._wheels=wheels
             
