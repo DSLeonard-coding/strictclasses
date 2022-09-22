@@ -47,7 +47,7 @@ def strictdataclass(in_cls=None,*args,**kwargs):
     of the same name.  Other checks could also be available if you live in the future. General wisdom is private 
     enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their class.
     
-    Note: dataclasses provide uniform attribute declaration, comparisson methods, etc.
+    Note: dataclasses provide uniform attribute declaration and initialization, comparisson methods, etc.
     
     Apply it like:
     @strictdataclass(args)
@@ -127,7 +127,7 @@ def strictdataclass(in_cls=None,*args,**kwargs):
                 exec(funcstring,obj.__dict__) # A bed to lie in: Adds validate as a method.
                 return obj
         return Validate().validate
-        
+    
     def _strict_attr(func):
         """ Wrap @strictdataclass validation around the passed instance __setattr__()"""
                 
@@ -135,13 +135,15 @@ def strictdataclass(in_cls=None,*args,**kwargs):
             validate(self, name, value)
             func(self, name, value)
         return _wrapper
+    
+    def _default_setattr(self, name, value):
+        super(self.__class__,self).__setattr__(name, value)  # default setter
 
     class StrictClass(type):
         class_ID=_ID
         """ Metaclass wrapper for the strictdataclass decorator
         
         Input is a dataclass class object (not instance object and not raw class)"""
-        
         #The metaclass __setattr__() sets/validates our decorated-class variables.
         def __setattr__(instance_cls, name, value):
             validate(instance_cls,name,value)  
@@ -149,6 +151,8 @@ def strictdataclass(in_cls=None,*args,**kwargs):
                 
         #Add the validator to new instance __setattr__() to check instance variables:       
         def __new__(meta_cls, name, bases, dict):
+            if not '__setattr__' in dict:
+                dict['__setattr__']=_default_setattr
             newattr=_strict_attr(dict['__setattr__'])
             del dict['__setattr__']
             dict['__setattr__']=newattr
