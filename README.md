@@ -4,6 +4,8 @@ It uses the dataclass syntax for declaration and uses the resulting dataclass di
 
 Testclass.py implements a base class and derived class and runs four tests, one on each with protections off and on, and then runs timing tests on the base class versions.
 
+encapsulation_test.py demonstrates a number of methods for properties/encapsulation and their issues with @dataclass/@strictdataclass  Details are described in the wiki linked from the top of the repo page.
+
 Details, from the strictdataclass docstring:
 
     """ The @strictdataclass decorator
