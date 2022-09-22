@@ -157,6 +157,7 @@ def strictdataclass(in_cls=None,*args,**kwargs):
     if (in_cls):
     # No args to dataclass: We ARE the decorator.
     # If no args, dataclass will give us default-decorated class that we wrap and return
+        validate=build_validate()  # the args ready.  Build the validator.
         dc_cls = dataclass(in_cls)
         return StrictClass(dc_cls.__name__,dc_cls.__bases__, dict(dc_cls.__dict__))
     else:
