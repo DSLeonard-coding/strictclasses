@@ -94,7 +94,8 @@ class Vehicle_3:
         self._wheels = wheels
 
 #Now don't clobber __init__
-#My first solution, just post_init with a catch.@strictdataclass
+#My first solution, just use __post_init__ with a catch.  
+@strictdataclass
 class Vehicle_4:
     
     wheels  : InitVar[int]                                 # Need a variable for dataclasses __init__ framework.   
