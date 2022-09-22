@@ -4,19 +4,19 @@
 So.  I'm new to Python, which seems great, but coming mostly from C++, the lack of enforcement of declared intent is frustrating.  Public interface variables especially should be declared "at the top" to document them preferably with a default initialization, and misspelled variables shouldn't be accepted silently.  You shouldn't access a different variable if you are reading a name (class variable) than if you are assigning to the same name (instance variable)!!  It's nice if constants are constant, even if the compile-time optimization isn't an issue.  
 
 ## Background: Dataclasses  
-This is nice anyway, but it happens to encourage good habits for declaring variables at the top, without needing to define them again immediately below in the __init__.  Default initialization of instance variables can be defined at declaration at top-level code in the class.  It also creates a dictionary of those variables, including information such as if they are class variables or not.  You can read all about it here: https://docs.python.org/3/library/dataclasses.html
+This is nice anyway, but it happens to encourage good habits for declaring variables at the top, without needing to define them again immediately below in the \_\_init__.  Default initialization of instance variables can be defined at declaration at top-level code in the class.  It also creates a dictionary of those variables, including information such as if they are class variables or not.  You can read all about it here: https://docs.python.org/3/library/dataclasses.html
 
 ## Strictclasses  
 
-This builds on dataclasses by using its dictionary (__dataclass_fields) to make sure that no other variables are assigned elsewhere.  This prevents assigning to mis-spelled instance variables.  You can still extend a class, but you can use inheritance, composition, or plain old copying of data from it to whatever you need, or of course, get the class itself edited.  These all make the extension explicit and deliberate.
-Additionally, shadowing class variables (in the C++ static sense) is prevented (by slightly different means) and enforcement of all caps variable constantness is implemented if requested.  Details of use are in the main README.md.
+This builds on dataclasses by using its dictionary (\_\_dataclass_fields__) to make sure that no other variables are assigned elsewhere.  This prevents assigning to mis-spelled instance variables.  You can still extend a class, but you can use inheritance, composition, or plain old copying of data from it to whatever you need, or of course, get the class itself edited.  These all make the extension explicit and deliberate.
+Additionally, shadowing class variables (in the C++ static sense) is prevented (by slightly different means) and enforcement of all caps variable constness is implemented if requested.  Details of use are in the main README.md.
 
 
 ## Properties and Encapsulation
 
 Properties are said by some to not play quite right with dataclasses:  https://florimond.dev/en/posts/2018/10/reconciling-dataclasses-and-properties-in-python/  
 
-Let's follow the logic there a little.  Below I show a simple class of the style shown there, with properties, rewritten in many forms numbered 1 through 7. All of these work the same with @dataclass as with @strictdataclasses as the encapsulation issues are the same for both.
+Below I show a simple of the style shown there, with properties, rewritten in many slightly different forms numbered 1 through 6, and an expanded example, 7. All of these work the same with @dataclass as with @strictdataclasses as the encapsulation issues are the same for both.
 
 Breaking it down:  The Vehicle_1 class (call it V1) is a stardard class with a property, no problem.  V2 adds the @strictdataclass decorator to the class, also fine, and that automatically adds the \_\_repr__ output from dataclasses making the handy printout of the class as shown.  Some people object to exposing _wheels in that, and V3, for better or worse, mutes that with the option noted in its comment. There's nothing exciting so far.   
 
