@@ -22,7 +22,7 @@ Breaking it down:  The Vehicle_1 class (call it V1) is a stardard class with a p
 
 However these clobber a great feature of dataclasses, that it provides a way to define initialization at declaration.  We overrode the auto-generated \_\_init__ that it creates, for _all_ attributes, and thus the ability to provide inital values in the declartions.  :(
 
-V4 is the straightforward solution to that, which I made using dataclasses's \_\_post_init__, used by @dataclass for exactly this purpose. Because of the conflict between the attribute name and property name, an slightly ugly check is needed there, but __still, this works OK__, and it's kind of the vanilla solution. 
+V4 is the straightforward solution to that, which I made using dataclasses's \_\_post_init__, used by @dataclass for exactly this purpose. Because of the conflict between the attribute name and property name, and @dataclass apparently leaking this through to __post_init__, a slightly ugly check is needed there, but __still, this works OK__, and it's kind of the vanilla solution. 
 
 V5: In the comments at the link above, mortlind offers an argualbly slightly cleaner syntax.  By assigning the property outside of the class, name clobbering within the class is mostly avoided, and the ugly check isn't needed.  __This works too, maybe better.__  I don't know how linters treat it (a concern also raised in those comments).  Name clobbering isn't entirely avoided though.  We do still need a separate _wheels.  Trying to assign directly to self.wheels in a method causes a conflict with the property name still, so we have the wheels and _wheels attributes as well as the wheels property.  It's a bit redundant.
 
