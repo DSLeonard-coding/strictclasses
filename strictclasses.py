@@ -45,31 +45,48 @@ def strictdataclass(in_cls=None, *args, **kwargs):
     Provides full dataclass functionality and adds checks for writing to undeclared or const (all caps) 
     class or instance attributes.  This includes prevention of shadowing class variables with instance variables 
     of the same name.  Other checks could also be available if you live in the future. General wisdom is private 
-    enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their class.
+    enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their 
+    class.
     
-    Note: dataclasses provide uniform attribute declaration and initialization, comparisson methods, etc.
+    Note: dataclasses provide uniform attribute declaration and initialization, comparison methods, etc.
     
     Apply it like:
-    @strictdataclass(args)
-    def MyClass():
-        ....
+
+        from strictclasses import strictdataclass
+        from dataclasses import dataclass, field
+        from typing import ClassVar
+
+        @strictdataclass(<args>)
+        def MyClass():
+            ....myclassvar : ClassVar[int] = 5
+                MYCONST :  str = "Hello World"
+                _myprivatevar : int = field(init=True, default=0,compare=False,repr=false)
+                ...
     
-    Arguments:...
+        #Optionally...
+        @dataclass
+        def MyDerivedClass(MyClass)
+           ...
+
+    @strictcdataclass enforces that ALL class/instance variables must be declared in the @dataclass manner, 
+    using field to provide additional controls as needed.  It uses @dataclass to incorporate auto-generated __init__, 
+    and additional user initializations should be in __post_init__.  Writing your own __init__ will destroy the 
+    auto-generated init. Normally most simple initializations should be accomplished through the declaration, 
+    which invokes the auto __init__ behavior.
+
+    Arguments (<args>):...
     strict_names: bool   Check for assignment to undecalared/shadowed attributes/ClassVars.  Defualt: True
     strict_const: bool   Check for assignment to UPERCASE attributes.  Defualt: False
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
     
-    Notes:
-    As for @dataclass, @strictdataclass uses __post_init__ (not __init__) for user initializations.  However most simple initializations
-    should be done in the declaration, using the auto-generated __init__.
     
     Inheritance:
     It works, but derived class should only use the @dataclass decorator, probably with the same options for best luck.
     This is probably a bug, sort of.  But everything strictclass needs is inherited from the baseclass anyway.
     
-    Inheritance of behavior is basically forced, although it is probably possible to bypass instance variable checks by calling 
-    super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
+    Inheritance of behavior is basically forced, although it is probably possible to bypass instance variable checks by
+    calling super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
     
     Limitations:
     Presently does not prevent shadowing base ClassVars with derived class instance variable.
@@ -105,7 +122,8 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                     if hasattr(type(self).__class__,"class_ID") and type(self).__class__.class_ID == {_ID}:
                         is_error=True
                 if is_error:
-                        raise NameError("strictdataclass() prevented setting undefined variable: "+name+" in "+type(self).__name__+
+                        raise NameError("strictdataclass() prevented setting undefined variable: "
+                                +name+" in "+type(self).__name__+
                         "\\n    Use strict_names=False to disable this check\\n")
             """)
         if ("strict_const" in strict_args) and (strict_args["strict_const"] == True):
@@ -120,7 +138,8 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                 if name.isupper():
                     if (getattr(self, name) is not value):
                         #            and self.__dataclass_fields__[name].metadata["const"]:
-                        raise TypeError("strictdataclass() prevented modification of const variable "+name+" in "+type(self).__name__+
+                        raise TypeError("strictdataclass() prevented modification of const variable "
+                                +name+" in "+type(self).__name__+
                         "\\n    Use strict_const=False to disable this check\\n")
         """)
 

@@ -28,11 +28,12 @@
 #  That's the legal version.  Generally using the method to inspire other scripts requires no reference, but credit for the approach is appreciated.
 #
 
-import time
 from strictclasses import strictdataclass
-import contextlib
 from dataclasses import dataclass, field
 from typing import ClassVar
+
+import time
+import contextlib
 
 global testclass
 global derived

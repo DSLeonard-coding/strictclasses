@@ -111,14 +111,15 @@ class Vehicle_6:
 
     wheels: int  = 2  # only need one variable.
 
-    #One function alone can set all attributes:
+    #Setter for all attributes:
     def __setattr__(self, name, value):
-        super(self.__class__, self).__setattr__(name, value)  # call the default setter, then make adjustements
-        if name == "wheels":
-            #do wheels setter checks/stuff here, ex: set it to 1 if <0.
-            pass
+        if (name == "wheels") and (value <1):  # sanitize wheels here:
+            value=1  
+        #if (name == something_else):
+        #    ...
+        super(self.__class__, self).__setattr__(name, value)  # call the default setter, non-recursive
 
-    #We can just omit the getter entirely, or could use __getattr__
+    #We get default getter behavior for free!! or could use __getattr__.
 
 
 @strictdataclass
@@ -130,7 +131,7 @@ class Vehicle_7:  # my solution, but a more involved example with some real sett
     _wheels: int  = field(init=False, repr=True)
 
     def __setattr__(self, name, value):
-        super(self.__class__, self).__setattr__(name, value)  # this calls the default setter.
+        super(self.__class__, self).__setattr__(name, value)  # this calls the default setter, non-recursive
         if name == "is_bike":
             if self.is_bike:
                 self._wheels = 2
