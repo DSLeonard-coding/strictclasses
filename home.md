@@ -16,7 +16,7 @@ Additionally, shadowing class variables (in the C++ static sense) is prevented (
 
 Properties are said by some to not play quite right with dataclasses:  https://florimond.dev/en/posts/2018/10/reconciling-dataclasses-and-properties-in-python/  
 
-Below I show a simple of the style shown there, with properties, rewritten in many slightly different forms numbered 1 through 6, and an expanded example, 7. All of these work the same with @dataclass as with @strictdataclasses as the encapsulation issues are the same for both.
+Below and I show a simple class of the style shown there, with properties, rewritten in many slightly different forms numbered 1 through 6, and an expanded example, 7.  In some version these are included in ecnapsulation_test.py in the repo.  All of these work the same with @dataclass as with @strictdataclasses as the encapsulation issues are the same for both.
 
 Breaking it down:  The Vehicle_1 class (call it V1) is a stardard class with a property, no problem.  V2 adds the @strictdataclass decorator to the class, also fine, and that automatically adds the \_\_repr__ output from dataclasses making the handy printout of the class as shown.  Some people object to exposing _wheels in that, and V3, for better or worse, mutes that with the option noted in its comment. There's nothing exciting so far.   
 
@@ -37,19 +37,22 @@ And here are the actual codes and outputs for reference, in a ready to use file 
 #!/bin/python3
 # D. Leonard, encapsulation tests for stricdataclasses.
 #inspired largely from here: https://florimond.dev/en/posts/2018/10/reconciling-dataclasses-and-properties-in-python/
-# Use these tests as you wish.  
+# As far as I care, use any of these techniques as you wish.
+# I guess the file as a whole MIT expat extent it's mine to say so.
 
 from strictclasses import strictdataclass
 from typing import ClassVar
 from dataclasses import dataclass, field, InitVar
 
 # Just a class with properities
-class Vehicle_1:
-    
-    _wheels : int 
 
-    def __init__(self, wheels:int =2):
-        self._wheels = wheels   #  self.wheels also works, calling the setter.
+
+class Vehicle_1:
+
+    _wheels: int
+
+    def __init__(self, wheels: int =2):
+        self._wheels = wheels  # self.wheels also works, calling the setter.
 
     @property
     def wheels(self) -> int:
@@ -60,14 +63,16 @@ class Vehicle_1:
         self._wheels = wheels
 
 #Just make it a strictdataclass
-@strictdataclass                    # added this 
-class Vehicle_2:
-    
-    _wheels : int  
 
-    def __init__(self, wheels:int =2):
-        self._wheels = wheels  
-        
+
+@strictdataclass                    # added this
+class Vehicle_2:
+
+    _wheels: int
+
+    def __init__(self, wheels: int =2):
+        self._wheels = wheels
+
     @property
     def wheels(self) -> int:
         return self._wheels
@@ -77,13 +82,15 @@ class Vehicle_2:
         self._wheels = wheels
 
 #Just change the repr option
+
+
 @strictdataclass
 class Vehicle_3:
-    
-    _wheels : int = field(init=False,repr=False)  # disable repr
 
-    def __init__(self, wheels:int =2):
-        self._wheels = wheels  
+    _wheels: int = field(init=False, repr=False)  # disable repr
+
+    def __init__(self, wheels: int =2):
+        self._wheels = wheels
 
     @property
     def wheels(self) -> int:
@@ -94,17 +101,19 @@ class Vehicle_3:
         self._wheels = wheels
 
 #Now don't clobber __init__
-#My first solution, just use __post_init__ with a catch.  
+#My first solution, just post_init with a catch.
+
+
 @strictdataclass
 class Vehicle_4:
-    
-    wheels  : InitVar[int]                                 # Need a variable for dataclasses __init__ framework.   
-    _wheels : int = field(init=True,default=2,repr=False)  # now initialized
 
-    def __post_init__(self,wheels):  
+    wheels: InitVar[int]
+    _wheels: int = field(init=True, default=2, repr=False)  # now initialized
+
+    def __post_init__(self, wheels):   # override the init:
         if not isinstance(wheels, property):  # wheels attribute and property clash a bit.
-            self._wheels=wheels
-            
+            self._wheels = wheels
+
     @property
     def wheels(self) -> int:
         return self._wheels
@@ -116,10 +125,10 @@ class Vehicle_4:
 
 #mortlind's solution:
 @strictdataclass
-class Vehicle_5:  
-    
-    wheels  : int = 2
-    _wheels : int = field(init=False,repr=False)  # now initialized
+class Vehicle_5:
+
+    wheels: int = 2
+    _wheels: int = field(init=False, repr=False)  # now initialized
 
     def get_wheels(self) -> int:
         return self._wheels
@@ -128,48 +137,50 @@ class Vehicle_5:
         self._wheels = wheels
 
 
-Vehicle_5.wheels=property(Vehicle_5.get_wheels,Vehicle_5.set_wheels)
+Vehicle_5.wheels = property(Vehicle_5.get_wheels, Vehicle_5.set_wheels)
 
 # My solution, no private variable needed, less boiler plate.
+
+
 @strictdataclass
-class Vehicle_6: 
-    
-    wheels  : int  = 2  # only need one variable.
-    
-    #Only one function can set all attributes:
+class Vehicle_6:
+
+    wheels: int  = 2  # only need one variable.
+
+    #Setter for all attributes:
     def __setattr__(self, name, value):
-        super(self.__class__,self).__setattr__(name,value)  # call the default setter, then make adjustements
-        if name == "wheels":
-            #do wheels setter checks/stuff here, ex: set it to 1 if <0.
-            pass
+        if (name == "wheels") and (value <1):  # sanitize wheels here:
+            value=1  
+        #if (name == something_else):
+        #    ...
+        super(self.__class__, self).__setattr__(name, value)  # call the default setter, non-recursive
 
-    #We can just ommit the getter entirely, or could use __getattr__
+    #We get default getter behavior for free!! or could use __getattr__.
 
 
 @strictdataclass
-class Vehicle_7: # my solution, but a more involved example with some real setter logic
-    
-    is_bike  : bool = False
+class Vehicle_7:  # my solution, but a more involved example with some real setter logic
+
+    is_bike: bool = False
     # _wheels COULD be default initialized here, but it should come before is_bike then, or it will override it.
     #It gets a default anyway via the default value of is_bike, so better to place that logic fully in the setter and don't initialize here:
-    _wheels  : int  = field(init=False,repr=True) 
-    
+    _wheels: int  = field(init=False, repr=True)
+
     def __setattr__(self, name, value):
-        super(self.__class__,self).__setattr__(name,value)  # this calls the default setter.
+        super(self.__class__, self).__setattr__(name, value)  # this calls the default setter, non-recursive
         if name == "is_bike":
-            if self.is_bike: 
-                self._wheels=2
+            if self.is_bike:
+                self._wheels = 2
             else:
-                self._wheels=4
-           
+                self._wheels = 4
 
 
 def print_auto(auto):
-    print("\nPrinting: ",auto.__name__)
-    v=auto()
+    print("\nPrinting: ", auto.__name__)
+    v = auto()
     print(v)
     print(v.wheels)
-    
+
     v = auto(wheels=6)
     print(v)
     print(v.wheels)
@@ -182,16 +193,13 @@ print_auto(Vehicle_4)
 print_auto(Vehicle_5)
 print_auto(Vehicle_6)
 
-print ("\nPrinting Vehicle_7")
-v=Vehicle_7()
+print("\nPrinting Vehicle_7")
+v = Vehicle_7()
 print(v)
 print(v.is_bike)
-v=Vehicle_7(is_bike=True)
+v = Vehicle_7(is_bike=True)
 print(v)
 print(v.is_bike)
-```
-
-This prints
 ```
 
 Printing:  Vehicle_1
