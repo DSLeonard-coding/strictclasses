@@ -58,7 +58,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
         @strictdataclass(<args>)
         def MyClass():
-            ....myclassvar : ClassVar[int] = 5
+                myclassvar : ClassVar[int] = 5
                 MYCONST :  str = "Hello World"
                 _myprivatevar : int = field(init=True, default=0,compare=False,repr=false)
                 ...
