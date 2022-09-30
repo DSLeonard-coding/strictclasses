@@ -155,7 +155,7 @@ class Vehicle_6:
         #    ...
         super(self.__class__, self).__setattr__(name, value)  # call the default setter, non-recursive
 
-    #We get default getter behavior for free!! or could use __getattr__.
+    #We get default getter behavior for free!! or could use __getattribute__.
 
 
 @strictdataclass
