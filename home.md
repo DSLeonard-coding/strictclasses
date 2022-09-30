@@ -18,7 +18,7 @@ Properties are said by some to not play quite right with dataclasses:  https://f
 
 Below and I show a simple class of the style shown there, with properties, rewritten in many slightly different forms numbered 1 through 6, and an expanded example, 7.  In some version these are included in ecnapsulation_test.py in the repo.  All of these work the same with @dataclass as with @strictdataclasses as the encapsulation issues are the same for both.
 
-Breaking it down:  The Vehicle_1 class (call it V1) is a stardard class with a property, no problem.  V2 adds the @strictdataclass decorator to the class, also fine, and that automatically adds the \_\_repr__ output from dataclasses making the handy printout of the class as shown.  Some people object to exposing _wheels in that, and V3, for better or worse, mutes that with the option noted in its comment. There's nothing exciting so far.   
+Breaking it down:  The Vehicle_1 class (call it V1) is a stardard class with a property, no problem.  V2 adds the @strictdataclass decorator to the class, also fine, and that automatically adds the \_\_repr__ output from dataclasses but this exposes _wheels in that, and V3, for better or worse, just mutes that with the option noted in its comment. There's nothing exciting so far.   
 
 However these clobber a great feature of dataclasses, that it provides a way to define initialization at declaration.  We overrode the auto-generated \_\_init__ that it creates, for _all_ attributes, and thus the ability to provide inital values in the declartions.  :(
 
