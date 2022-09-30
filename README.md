@@ -1,3 +1,5 @@
+Notice:  This is alpha code.  There is no garuantee of version compatibility at all, or of anything really.
+
 Basically this allows python classes where all attributes are declared up top and enforeced.
 No mispelled assignments are possible, no declarations in random places, no (accidental) shadowing of class variables.
 It uses the dataclass syntax for declaration and uses the resulting dataclass dictionary as the basis for some of the enforcement.
