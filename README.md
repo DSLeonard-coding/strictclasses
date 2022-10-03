@@ -57,8 +57,4 @@ Details, from the strictdataclass docstring:
     Inheritance of behavior is basically forced, although it is probably possible to bypass instance variable checks by
     calling super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
     
-    Limitations:
-    Presently does not prevent shadowing base ClassVars with derived class instance variable.
-    Requires fetching base-class annotations, on TODO list.
-
     """

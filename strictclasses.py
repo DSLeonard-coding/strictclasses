@@ -88,10 +88,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
     Inheritance of behavior is basically forced, although it is probably possible to bypass instance variable checks by
     calling super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
     
-    Limitations:
-    Presently does not prevent shadowing base ClassVars with derived class instance variable.
-    Requires fetching base-class annotations, on TODO list.
-
     """
     strict_args = {"strict_names": True, "strict_const": False}
     _ID = int("ea00314cf7344ccc8065d6bdf89d60bf", 16)  # More unique than metaclass name
@@ -108,18 +104,15 @@ def strictdataclass(in_cls=None, *args, **kwargs):
         if ("strict_names" in strict_args) and (strict_args["strict_names"] == True):
             funcstring += dedent(f"""
             # This comment forces the indent level :P
-                #if ( name != "_initialized"): # and hasattr(self,"_initialized")):
                 is_error=False
                 if  ((name.startswith('__') and name.endswith('__'))):
                     pass
                 elif (name not in self.__dataclass_fields__):
                     is_error=True
-                #__dataclass_fields only exists on instance, doesn't apply to ClassVars:
-                elif ( name in self.__annotations__ and str(self.__annotations__[name]).startswith("typing.ClassVar")):
+                elif (str(self.__dataclass_fields__.get(name).type).startswith("typing.ClassVar")):
                     #Dont' set a classvar name with instance __setattr__
-                    #In instance __setattr__, type(self) is StrictClass which contains class_ID
-                    #In class __setattr__, self is StrictClass but type(self) is type, which doesn't contain class_ID
-                    if hasattr(type(self).__class__,"class_ID") and type(self).__class__.class_ID == {_ID}:
+                    #class of instance is painted:
+                    if getattr(self.__class__, 'classID', None)  == {_ID}:
                         is_error=True
                 if is_error:
                         raise NameError("strictdataclass() prevented setting undefined variable: "
@@ -127,8 +120,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                         "\\n    Use strict_names=False to disable this check\\n")
             """)
         if ("strict_const" in strict_args) and (strict_args["strict_const"] == True):
-            #  Alternatively could use a field metadata tag to define constantness? (possible option)
-            # or ( "const" in self.__dataclass_fields__[name].metadata   and self.__dataclass_fields__[name].metadata["const"] )
+            # Should consider using Final annotation instead of caps. (possible option)
             #
             #We come here once in the instance __init__, but for some reason the attribute is already set in __new__.
             #Need to allow the init pass but block future ones.  On first pass value IS(not just ==) name[value].
@@ -137,7 +129,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
             # 
                 if name.isupper():
                     if (getattr(self, name) is not value):
-                        #            and self.__dataclass_fields__[name].metadata["const"]:
                         raise TypeError("strictdataclass() prevented modification of const variable "
                                 +name+" in "+type(self).__name__+
                         "\\n    Use strict_const=False to disable this check\\n")
@@ -148,8 +139,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
             def __new__(cls):
                 obj = object.__new__(cls)
-                obj.__dict__["name"] = ""  # a fake variable seems to make it warm and cozy.
-                exec(funcstring, obj.__dict__)  # A bed to lie in: Adds validate as a method.
+                exec(funcstring, obj.__dict__)  # Adds validate as a method.
                 return obj
         return Validate().validate
 
@@ -165,7 +155,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
         super(self.__class__, self).__setattr__(name, value)  # default setter
 
     class StrictClass(type):
-        class_ID = _ID
         """ Metaclass wrapper for the strictdataclass decorator
         
         Input is a dataclass class object (not instance object and not raw class)"""
@@ -177,11 +166,16 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
         #Add the validator to new instance __setattr__() to check instance variables:
         def __new__(self, name, bases, dict):  # @ReservedAssignment
+            try: #reset the dict
+                del dict['__dict__'], dict['__weakref__']
+            except KeyError:
+                pass
             if not '__setattr__' in dict:
                 dict['__setattr__'] = _default_setattr  # @ReservedAssignment
             newattr = _strict_attr(dict['__setattr__'])
             del dict['__setattr__']
             dict['__setattr__'] = newattr  # @ReservedAssignment
+            dict['classID'] = _ID
             return super().__new__(self, name, bases, dict)
 
     if (in_cls):
