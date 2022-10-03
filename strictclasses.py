@@ -171,6 +171,10 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
         #Add the validator to new instance __setattr__() to check instance variables:
         def __new__(self, name, bases, dict):  # @ReservedAssignment
+            try: #reset the dict
+                del dict['__dict__'], dict['__weakref__']
+            except KeyError:
+                pass
             if not '__setattr__' in dict:
                 dict['__setattr__'] = _default_setattr  # @ReservedAssignment
             newattr = _strict_attr(dict['__setattr__'])
