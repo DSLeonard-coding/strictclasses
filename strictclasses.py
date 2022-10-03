@@ -108,18 +108,15 @@ def strictdataclass(in_cls=None, *args, **kwargs):
         if ("strict_names" in strict_args) and (strict_args["strict_names"] == True):
             funcstring += dedent(f"""
             # This comment forces the indent level :P
-                #if ( name != "_initialized"): # and hasattr(self,"_initialized")):
                 is_error=False
                 if  ((name.startswith('__') and name.endswith('__'))):
                     pass
                 elif (name not in self.__dataclass_fields__):
                     is_error=True
-                #__dataclass_fields only exists on instance, doesn't apply to ClassVars:
-                elif ( name in self.__annotations__ and str(self.__annotations__[name]).startswith("typing.ClassVar")):
+                elif (str(self.__annotations__.get(name)).startswith("typing.ClassVar")):
                     #Dont' set a classvar name with instance __setattr__
                     #In instance __setattr__, type(self) is StrictClass which contains class_ID
-                    #In class __setattr__, self is StrictClass but type(self) is type, which doesn't contain class_ID
-                    if hasattr(type(self).__class__,"class_ID") and type(self).__class__.class_ID == {_ID}:
+                    if getattr(type(self).__class__, 'class_ID', None)  == {_ID}:
                         is_error=True
                 if is_error:
                         raise NameError("strictdataclass() prevented setting undefined variable: "
@@ -127,8 +124,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                         "\\n    Use strict_names=False to disable this check\\n")
             """)
         if ("strict_const" in strict_args) and (strict_args["strict_const"] == True):
-            #  Alternatively could use a field metadata tag to define constantness? (possible option)
-            # or ( "const" in self.__dataclass_fields__[name].metadata   and self.__dataclass_fields__[name].metadata["const"] )
+            # Should consider using Final annotation instead of caps. (possible option)
             #
             #We come here once in the instance __init__, but for some reason the attribute is already set in __new__.
             #Need to allow the init pass but block future ones.  On first pass value IS(not just ==) name[value].
@@ -137,7 +133,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
             # 
                 if name.isupper():
                     if (getattr(self, name) is not value):
-                        #            and self.__dataclass_fields__[name].metadata["const"]:
                         raise TypeError("strictdataclass() prevented modification of const variable "
                                 +name+" in "+type(self).__name__+
                         "\\n    Use strict_const=False to disable this check\\n")
