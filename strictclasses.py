@@ -148,8 +148,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
             def __new__(cls):
                 obj = object.__new__(cls)
-                obj.__dict__["name"] = ""  # a fake variable seems to make it warm and cozy.
-                exec(funcstring, obj.__dict__)  # A bed to lie in: Adds validate as a method.
+                exec(funcstring, obj.__dict__)  # Adds validate as a method.
                 return obj
         return Validate().validate
 
