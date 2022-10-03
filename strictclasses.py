@@ -115,8 +115,8 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                     is_error=True
                 elif (str(self.__dataclass_fields__.get(name).type).startswith("typing.ClassVar")):
                     #Dont' set a classvar name with instance __setattr__
-                    #In instance __setattr__, type(self) is StrictClass which contains class_ID
-                    if getattr(type(self).__class__, 'class_ID', None)  == {_ID}:
+                    #class of instance is painted:
+                    if getattr(self.__class__, 'classID', None)  == {_ID}:
                         is_error=True
                 if is_error:
                         raise NameError("strictdataclass() prevented setting undefined variable: "
@@ -159,7 +159,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
         super(self.__class__, self).__setattr__(name, value)  # default setter
 
     class StrictClass(type):
-        class_ID = _ID
         """ Metaclass wrapper for the strictdataclass decorator
         
         Input is a dataclass class object (not instance object and not raw class)"""
@@ -180,6 +179,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
             newattr = _strict_attr(dict['__setattr__'])
             del dict['__setattr__']
             dict['__setattr__'] = newattr  # @ReservedAssignment
+            dict['classID'] = _ID
             return super().__new__(self, name, bases, dict)
 
     if (in_cls):
