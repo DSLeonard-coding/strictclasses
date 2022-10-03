@@ -113,7 +113,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                     pass
                 elif (name not in self.__dataclass_fields__):
                     is_error=True
-                elif (str(self.__annotations__.get(name)).startswith("typing.ClassVar")):
+                elif (str(self.__dataclass_fields__.get(name).type).startswith("typing.ClassVar")):
                     #Dont' set a classvar name with instance __setattr__
                     #In instance __setattr__, type(self) is StrictClass which contains class_ID
                     if getattr(type(self).__class__, 'class_ID', None)  == {_ID}:
