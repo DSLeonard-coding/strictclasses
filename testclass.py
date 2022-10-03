@@ -42,7 +42,7 @@ global derived
 def make_testclass(const, names, use_derived):
     """Test a strictdataclass decorated object with or without a derived class and const or name checking"""
 
-    @strictdataclass(strict_const=const, strict_names=names)
+    @strictdataclass(strict_caps=const, strict_names=names)
     class testclass():
         #class testclass():
         #Private  variables to be indirectly initialized
@@ -106,11 +106,11 @@ def make_testclass(const, names, use_derived):
             else:
                 print("CORRECTLY ALLOWED: Editing classvar from instance method\n ")
 
-    #derived=strictdataclass(testclass,strict_const=const,strict_names=names)
+    #derived=strictdataclass(testclass,strict_caps=const,strict_names=names)
 
     #Let's make the test slightly more interesting, a derived class with its own stuff.
 
-#    @strictdataclass(strict_const=const,strict_names=True)
+#    @strictdataclass(strict_caps=const,strict_names=True)
     @dataclass()
     class derived(testclass):
         derived_classvar: ClassVar[int]  = 0
