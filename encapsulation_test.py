@@ -4,7 +4,7 @@
 # As far as I care, use any of these techniques as you wish.
 # I guess the file as a whole MIT expat extent it's mine to say so.
 
-from strictclasses import strictdataclass
+from strictdataclasses import strictdataclass
 from typing import ClassVar
 from dataclasses import dataclass, field, InitVar
 

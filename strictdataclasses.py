@@ -122,13 +122,34 @@ def strictdataclass(in_cls=None, *args, **kwargs):
         if ("strict_caps" in strict_args) and (strict_args["strict_caps"] == True):
             # Should consider using Final annotation instead of caps. (possible option)
             #
-            #We come here once in the instance __init__, but for some reason the attribute is already set in __new__.
-            #Need to allow the init pass but block future ones.  On first pass value IS(not just ==) name[value].
-            #So just allow all self-assignment. Easier than injecting a __post_init__ toggle.
-            funcstring += dedent("""
+            funcstring += dedent(f"""
             # 
                 if name.isupper():
-                    if (getattr(self, name) is not value):
+                    # Only allow one assignment to constants. 
+                    if (name in self.__dict__ ):
+                        is_error=True
+                    else:
+                        print(name)
+                        print("in_class",name in self.__class__.__dict__)
+                        try:
+                            print("self",getattr(self,name))
+                        except:
+                            pass
+                        try: 
+                            print("class",getattr(self.__class__,name))
+                        except:
+                            pass
+                        try:
+                            print("is:",value is getattr(self.__class__,name))
+                        except:
+                            pass
+                        if getattr(self.__class__, 'classID', None)  == {_ID}:
+                            print("instance_var")
+                        else:
+                            print("class_var")
+                        print(" ")
+                                
+                    if is_error:
                         raise TypeError("strictdataclass() prevented modification of const variable "
                                 +name+" in "+type(self).__name__+
                         "\\n    Use strict_caps=False to disable this check\\n")
