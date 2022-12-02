@@ -1,6 +1,6 @@
 #!/bin/python3
 #D. Leonard 2022
-# A script to test strictclasses.
+# A script to test strictdataclasses.
 
 # MIT EXPAT license
 #
@@ -28,7 +28,7 @@
 #  That's the legal version.  Generally using the method to inspire other scripts requires no reference, but credit for the approach is appreciated.
 #
 
-from strictclasses import strictdataclass
+from strictdataclasses import strictdataclass
 from dataclasses import dataclass, field
 from typing import ClassVar
 
@@ -42,8 +42,9 @@ global derived
 def make_testclass(const, names, use_derived):
     """Test a strictdataclass decorated object with or without a derived class and const or name checking"""
 
-    @strictdataclass(strict_const=const, strict_names=names)
+    @strictdataclass(strict_caps=const, strict_names=names)
     class testclass():
+        A_CONST_FIELD: int                   =  field(default=5)
         #class testclass():
         #Private  variables to be indirectly initialized
         _state1_private_noinit: str    =  field(init=False, compare=False)
@@ -106,11 +107,11 @@ def make_testclass(const, names, use_derived):
             else:
                 print("CORRECTLY ALLOWED: Editing classvar from instance method\n ")
 
-    #derived=strictdataclass(testclass,strict_const=const,strict_names=names)
+    #derived=strictdataclass(testclass,strict_caps=const,strict_names=names)
 
     #Let's make the test slightly more interesting, a derived class with its own stuff.
 
-#    @strictdataclass(strict_const=const,strict_names=True)
+#    @strictdataclass(strict_caps=const,strict_names=True)
     @dataclass()
     class derived(testclass):
         derived_classvar: ClassVar[int]  = 0
@@ -128,15 +129,16 @@ def make_testclass(const, names, use_derived):
                     self._state4_private_noinit = "This is relaxing."
 
     if (use_derived):
-        return(derived())
+        return(derived(A_CONST_FIELD=20))
     else:
-        return(testclass())
+        return(testclass(A_CONST_FIELD=20))
 
 
 def test(const, names, use_derived):  # test a strictdataclass decorated object:
 
     x = make_testclass(const, names, use_derived)
-
+    print("A_CONST_FIELD",x.A_CONST_FIELD)
+    print("A_CONST_FIELD, classvar",x.__class__.A_CONST_FIELD)
     print("               Some strictness checks during Init: \n")
 
     #See if simple things work:
@@ -225,10 +227,12 @@ def test(const, names, use_derived):  # test a strictdataclass decorated object:
 #    x.a_derived_var=7
 
 
-print("\n\n\n********Testing base classs with checks disabled******************\n\n\n")
-test(const=False, names=False, use_derived=False)
+#print("\n\n\n********Testing base classs with checks disabled******************\n\n\n")
+#test(const=False, names=False, use_derived=False)
 print("\n\n\n********Testing base class with checks enabled******************\n\n\n")
 test(const=True, names=True, use_derived=False)
+
+exit()
 print("\n\n\n********Testing DERIVED classs with checks disabled******************\n\n\n")
 test(const=False, names=False, use_derived=True)
 print("\n\n\n********Testing DERIVED class with checks enabled******************\n\n\n")

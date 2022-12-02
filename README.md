@@ -45,7 +45,7 @@ Details, from the strictdataclass docstring:
 
     Arguments (<args>):...
     strict_names: bool   Check for assignment to undecalared/shadowed attributes/ClassVars.  Defualt: True
-    strict_const: bool   Check for assignment to UPERCASE attributes.  Defualt: False
+    strict_caps: bool   Check for assignment to UPERCASE attributes.  Defualt: False
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
     

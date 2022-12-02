@@ -76,7 +76,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
     Arguments (<args>):...
     strict_names: bool   Check for assignment to undecalared/shadowed attributes/ClassVars.  Defualt: True
-    strict_const: bool   Check for assignment to UPERCASE attributes.  Defualt: False
+    strict_caps: bool   Check for assignment to UPERCASE attributes.  Defualt: False
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
     
@@ -89,7 +89,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
     calling super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
     
     """
-    strict_args = {"strict_names": True, "strict_const": False}
+    strict_args = {"strict_names": True, "strict_caps": False}
     _ID = int("ea00314cf7344ccc8065d6bdf89d60bf", 16)  # More unique than metaclass name
 
     def build_validate():
@@ -119,19 +119,40 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                                 +name+" in "+type(self).__name__+
                         "\\n    Use strict_names=False to disable this check\\n")
             """)
-        if ("strict_const" in strict_args) and (strict_args["strict_const"] == True):
+        if ("strict_caps" in strict_args) and (strict_args["strict_caps"] == True):
             # Should consider using Final annotation instead of caps. (possible option)
             #
-            #We come here once in the instance __init__, but for some reason the attribute is already set in __new__.
-            #Need to allow the init pass but block future ones.  On first pass value IS(not just ==) name[value].
-            #So just allow all self-assignment. Easier than injecting a __post_init__ toggle.
-            funcstring += dedent("""
+            funcstring += dedent(f"""
             # 
                 if name.isupper():
-                    if (getattr(self, name) is not value):
+                    # Only allow one assignment to constants. 
+                    if (name in self.__dict__ ):
+                        is_error=True
+                    else:
+                        print(name)
+                        print("in_class",name in self.__class__.__dict__)
+                        try:
+                            print("self",getattr(self,name))
+                        except:
+                            pass
+                        try: 
+                            print("class",getattr(self.__class__,name))
+                        except:
+                            pass
+                        try:
+                            print("is:",value is getattr(self.__class__,name))
+                        except:
+                            pass
+                        if getattr(self.__class__, 'classID', None)  == {_ID}:
+                            print("instance_var")
+                        else:
+                            print("class_var")
+                        print(" ")
+                                
+                    if is_error:
                         raise TypeError("strictdataclass() prevented modification of const variable "
                                 +name+" in "+type(self).__name__+
-                        "\\n    Use strict_const=False to disable this check\\n")
+                        "\\n    Use strict_caps=False to disable this check\\n")
         """)
 
         class Validate():
