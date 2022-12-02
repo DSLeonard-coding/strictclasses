@@ -21,7 +21,7 @@ Details, from the strictdataclass docstring:
     
     Apply it like:
 
-        from strictclasses import strictdataclass
+        from strictdataclasses import strictdataclass
         from dataclasses import dataclass, field
         from typing import ClassVar
 
