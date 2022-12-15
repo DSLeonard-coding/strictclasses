@@ -4,9 +4,22 @@ Basically this allows python classes where all attributes are declared up top an
 No mispelled assignments are possible, no declarations in random places, no (accidental) shadowing of class variables.
 It uses the dataclass syntax for declaration and uses the resulting dataclass dictionary as the basis for some of the enforcement.
 
-Testclass.py implements a base class and derived class and runs four tests, one on each with protections off and on, and then runs timing tests on the base class versions.
+demo/testclass.py implements a base class and derived class and runs four tests, one on each with protections off and on, and then runs timing tests on the base class versions.
 
-encapsulation_test.py demonstrates a number of methods for properties/encapsulation and their issues with @dataclass/@strictdataclass  Details are described in the wiki linked from the top of the repo page.
+demo/encapsulation_test.py demonstrates a number of methods for properties/encapsulation and their issues with @dataclass/@strictdataclass  Details are described in the wiki linked from the top of the repo page.
+
+### Installation
+
+Directly from git:
+```
+pip install https://gitlab.com/douglas.s.leonard/strictdataclasses/-/archive/master/strictdataclasses-master.tar
+```
+or from your clones root directory:
+```
+pip install .
+```
+
+
 
 Details, from the strictdataclass docstring:
     """ The @strictdataclass decorator
