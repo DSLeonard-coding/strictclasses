@@ -14,7 +14,7 @@ Directly from git:
 ```
 pip install https://gitlab.com/douglas.s.leonard/strictdataclasses/-/archive/master/strictdataclasses-master.tar
 ```
-or from your clones root directory:
+or from your clone's root directory:
 ```
 pip install .
 ```
@@ -22,6 +22,7 @@ pip install .
 
 
 Details, from the strictdataclass docstring:
+```
     """ The @strictdataclass decorator
     
     Provides full dataclass functionality and adds checks for writing to undeclared or const (all caps) 
