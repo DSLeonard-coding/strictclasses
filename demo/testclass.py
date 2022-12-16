@@ -135,7 +135,6 @@ def make_testclass(const, names, use_derived):
 
 
 def test(const, names, use_derived):  # test a strictdataclass decorated object:
-
     x = make_testclass(const, names, use_derived)
     print("A_CONST_FIELD",x.A_CONST_FIELD)
     print("A_CONST_FIELD, classvar",x.__class__.A_CONST_FIELD)
@@ -152,7 +151,6 @@ def test(const, names, use_derived):  # test a strictdataclass decorated object:
     #Set temp directly:
     x.state3_public_noinit = "We're comfortably warm."
     print("state3_public_noinit: ", x.state3_public_noinit)
-
     x.__class__.a_classvar = 10
     #print a classvar
     if (x.__class__.a_classvar == 10):
@@ -227,12 +225,11 @@ def test(const, names, use_derived):  # test a strictdataclass decorated object:
 #    x.a_derived_var=7
 
 
-#print("\n\n\n********Testing base classs with checks disabled******************\n\n\n")
-#test(const=False, names=False, use_derived=False)
+print("\n\n\n********Testing base classs with checks disabled******************\n\n\n")
+test(const=False, names=False, use_derived=False)
 print("\n\n\n********Testing base class with checks enabled******************\n\n\n")
 test(const=True, names=True, use_derived=False)
 
-exit()
 print("\n\n\n********Testing DERIVED classs with checks disabled******************\n\n\n")
 test(const=False, names=False, use_derived=True)
 print("\n\n\n********Testing DERIVED class with checks enabled******************\n\n\n")

@@ -128,27 +128,6 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                     # Only allow one assignment to constants. 
                     if (name in self.__dict__ ):
                         is_error=True
-                    else:
-                        print(name)
-                        print("in_class",name in self.__class__.__dict__)
-                        try:
-                            print("self",getattr(self,name))
-                        except:
-                            pass
-                        try: 
-                            print("class",getattr(self.__class__,name))
-                        except:
-                            pass
-                        try:
-                            print("is:",value is getattr(self.__class__,name))
-                        except:
-                            pass
-                        if getattr(self.__class__, 'classID', None)  == {_ID}:
-                            print("instance_var")
-                        else:
-                            print("class_var")
-                        print(" ")
-                                
                     if is_error:
                         raise TypeError("strictdataclass() prevented modification of const variable "
                                 +name+" in "+type(self).__name__+
