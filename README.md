@@ -18,7 +18,21 @@ or from your clone's root directory:
 ```
 pip install .
 ```
+from a python script requiring it you can garuantee installation this way at the top:
 
+```python
+import subprocess  
+def install(package,source=None):
+    if source is None:
+        source=package
+    try:
+        __import__(package)
+    except:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", source])
+
+if __name__ == "__main__":
+    install("strictdataclasses","https://gitlab.com/douglas.s.leonard/strictdataclasses/-/archive/v1/strictdataclasses-v1.tar")
+```
 
 
 Details, from the strictdataclass docstring:
