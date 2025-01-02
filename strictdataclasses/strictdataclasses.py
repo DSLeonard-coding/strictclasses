@@ -30,6 +30,7 @@
 #
 
 
+import sys
 from dataclasses import dataclass, field
 from typing import ClassVar
 #import traceback
@@ -37,8 +38,17 @@ from types import FunctionType
 from re import search
 from textwrap import dedent
 
+if sys.version_info >= (3, 11):
+    from typing import dataclass_transform
+else:
+    # For older versions, no-op decorator
+    def dataclass_transform(*args, **kwargs):
+        # This returns the class itself as a no-op
+        def decorator(cls):
+            return cls
+        return decorator
 
-#def strictdataclass(cls):
+@dataclass_transform()
 def strictdataclass(in_cls=None, *args, **kwargs):
     """ The @strictdataclass decorator
     
