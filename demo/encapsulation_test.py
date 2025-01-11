@@ -107,6 +107,8 @@ Vehicle_5.wheels = property(Vehicle_5.get_wheels, Vehicle_5.set_wheels)
 
 
 @strictdataclass
+
+@dataclass
 class Vehicle_6:
 
     wheels: int  = 2  # only need one variable.
@@ -117,7 +119,12 @@ class Vehicle_6:
             value=1  
         #if (name == something_else):
         #    ...
+        print("set_attr")
         super(self.__class__, self).__setattr__(name, value)  # call the default setter, non-recursive
+
+    def set_eight_wheels(self):
+        print("setting 8 wheels")
+        self.__dict__["wheels"] = 8
 
     #We get default getter behavior for free!! or could use __getattribute__.
 
@@ -141,13 +148,33 @@ class Vehicle_7:  # my solution, but a more involved example with some real sett
 
 def print_auto(auto):
     print("\nPrinting: ", auto.__name__)
+    print ("Default initialized vehicle:")
     v = auto()
     print(v)
     print(v.wheels)
 
+    print ("Initialized with 6 wheels:")
     v = auto(wheels=6)
     print(v)
     print(v.wheels)
+
+    print("Attempting to add a wheel through setter")
+    try:
+        v.wheels = 7
+    except NameError:
+        print("Could not set wheels property")
+    else:
+        print(v)
+        print(v.wheels)
+
+    try:
+        v.set_eight_wheels()
+    except Exception as e:
+        print("Could not set 8 wheels ",e)
+        print(v.wheels)
+    else:
+        print(v)
+        print(v.wheels)
 
 
 print_auto(Vehicle_1)
@@ -157,11 +184,21 @@ print_auto(Vehicle_4)
 print_auto(Vehicle_5)
 print_auto(Vehicle_6)
 
+
 print("\nPrinting Vehicle_7")
+print("\nDefault initializing as car")
 v = Vehicle_7()
 print(v)
-print(v.is_bike)
+print(f"is bike: {v.is_bike})")
+print("Initializing as a bike")
 v = Vehicle_7(is_bike=True)
 print(v)
-print(v.is_bike)
+print(f"is bike: {v.is_bike})")
+print("Converting to car with property setter")
+v.is_bike=False
+print(v)
+print(f"is bike: {v.is_bike})")
 
+auto = Vehicle_6()
+auto.set_eight_wheels()
+print(auto)
