@@ -1,13 +1,15 @@
-stages:
-  - test
-
 test:
-  image:
-    - python:3.8
-    - python:3.10
-    - python:3.13
-
+  stage: test
+  image: continuumio/miniconda3
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - python tests/testclass.py 
+    - pip install -r requirements-dev.txt  # Install dependencies
+    - python3 run_tests.py  # Runs tests and combines XML reports into reports.xml
+  artifacts:
+    paths:
+      - reports.xml  # The final combined report
+    when: always
+  cache:
+    key: "$CI_COMMIT_REF_NAME"  # Cache key based on branch name
+    paths:
+      - ~/.conda/envs/  # Cache Conda environments
+      - ~/.cache/pip/  # Cache pip packages for faster installs

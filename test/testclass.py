@@ -38,33 +38,79 @@ from typing import ClassVar
 import contextlib
 import time
 import datetime
+import xml.etree.ElementTree as ET
+import sys
+import traceback
 
 GREEN = "\033[92m"
 RED = "\033[91m"
 RESET = "\033[0m"
 
+
+
 class TestRunner:
-    def __init__(self):
+    """ Compares a value to an expected value and emits test results
+        This was born as a simple assert and a message :)
+        Now emits JUnit xml (with some AI help)
+    """
+    def __init__(self, test_name="strictclass tests"):
         self._fail_flag = False
-
-    def status(self) -> bool:
-        return not self._fail_flag
-
-    def reset(self):
-        self._fail_flag = False
+        self.test_name = test_name
+        self.start_time = time.time()
+        self.test_cases = []
+        self.failures = 0
+        self.test_suite = ET.Element("testsuite", name=self.test_name)
 
     def testval(self, msg, val, expect):
-        print(f"{msg:<60}: \tGot: {val:<8}Expected: {expect:<8}"
-              f"{GREEN+'PASSED'+RESET if val == expect else RED+'FAILED'+RESET}")
-        if val != expect:
-            self._fail_flag = True
+        "tests a value against expectation"
+        start = time.time()
+        log_msg = f"{msg:<60}: \tGot: {val:<8}Expected: {expect:<8}"
+        result_msg = f"{GREEN+'PASSED'+RESET if val == expect else RED+'FAILED'+RESET}"
+        print(log_msg + result_msg)
+        elapsed = time.time() - start
 
-    def report(self) -> bool:
+        test_case = ET.SubElement(
+            self.test_suite, "testcase", name=msg, time=str(elapsed))
+        if val != expect:
+            self.failures += 1
+            exc_type, exc_value, exc_traceback = sys.exc_info()
+            formatted_traceback = "".join(
+                traceback.format_exception(exc_type, exc_value, exc_traceback))
+            failure_element = ET.SubElement(
+                test_case, "failure", message=str(exc_value), type=exc_type.__name__)
+            failure_element.text = formatted_traceback
+            self._fail_flag = True
+        self.test_cases.append(test_case)  # add the testcase to the list
+        
+    def status(self):
+        return not self._fail_flag
+
+    def report(self, filename="report.xml") -> bool:
+        self.end_time = time.time()
+        elapsed_total = self.end_time - self.start_time
+
+        self.test_suite.set("time", str(elapsed_total))
+        self.test_suite.set(
+            "timestamp", datetime.datetime.utcnow().isoformat())
+        self.test_suite.set("tests", str(len(self.test_cases)))
+        self.test_suite.set("failures", str(self.failures))
+        # No longer recreate testsuite, just update it's attributes.
+        tree = ET.ElementTree(self.test_suite)
+        try:
+            tree.write(filename, encoding="UTF-8", xml_declaration=True)
+            print(f"JUnit XML report written to {filename}")
+        except Exception as e:
+            print(f"Error writing XML report: {e}")
+
         if self._fail_flag:
-            print("                                        Tests"+RED+" FAILED"+RESET)
+            print("                                        Tests" +
+                  RED + " FAILED" + RESET)
         else:
-            print("\n\n                                        All tests"+GREEN+" PASSED"+RESET+"\n")
+            print("\n\n                                        All tests" +
+                  GREEN + " PASSED" + RESET + "\n")
         return self.status()
+
+
 
 def make_testclass(const, names, use_derived,t:TestRunner):
     """Make a strictdataclass decorated object for testing with or without a derived class

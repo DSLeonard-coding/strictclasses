@@ -18,5 +18,5 @@ setuptools.setup(
     },
     license='MIT',
     packages=['strictdataclasses'],
-    install_requires=[],
+    install_requires=["qx @ git+https://gitlab.com/douglas.s.leonard/qx.git@v1.1.0#egg=qx"],
 )
