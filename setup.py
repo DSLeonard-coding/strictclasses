@@ -3,9 +3,12 @@ import setuptools
 with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
+
+exec(open('strictdataclasses/version.py').read())
+
 setuptools.setup(
     name='strictdataclasses',
-    version='1.0',
+    version=__version__,
     author='Doug Leonard',
     author_email='dleonard.dev@gmail.com',
     description='Dataclasses with checks',
