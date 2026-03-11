@@ -1,5 +1,5 @@
 #!/bin/env python3
-#run_tests.py Copyright D. Leonard 2025.  
+#run_tests.py Copyright D. Leonard 2025.
 # MIT
 """
 Runs test over multiple python versions in conda envs (not pyenv)
@@ -12,7 +12,7 @@ CAREFUL if you've re-used those for other work!!
 
 
 from scripts.combine_reports import combine_reports
-from qx import *
+from dsleonard_qx import *
 import xml.etree.ElementTree as ET
 import glob
 import subprocess
@@ -47,6 +47,21 @@ if debug_mode.lower() == 'true':
 
 
 def main(*shell_args):
+    status=script_runner(TEST_SCRIPT,*shell_args)
+    # Combine reports.
+    if not PRTND_BUSINESS:
+        report_files = glob.glob("report-py*.xml")
+        if report_files:
+            exit_code = combine_reports(
+                report_pattern="report-py*.xml", output_file="reports.xml")
+            if exit_code != 0:
+                error("Combining reports failed.")
+        else:
+            msg("No report files found to combine.")
+    return status
+
+
+def script_runner(*shell_args):
     status = 0
     rebuild = "rebuild" in shell_args or "--rebuild" in shell_args
     shell_args = [arg for arg in shell_args if arg not in ["rebuild", "--rebuild"]]
@@ -59,31 +74,22 @@ def main(*shell_args):
     #prompt for unlock
     if rebuild:
         CondaEnv.batch_unlock_delete(envs)
-        
+
     for env in envs:
         if rebuild:
             env.remove()
         env.build()
-        status += test(env,TEST_SCRIPT,OUT_PATH, *shell_args,*TEST_ARGS)
+        status += run_script(env,TEST_SCRIPT,OUT_PATH, *shell_args,*TEST_ARGS)
 
     if not status:
         msg("All tests passsed")
     else:
         msg("Some test(s)  FAILED")
-
-    # Combine reports.
-    if not PRTND_BUSINESS:
-        report_files = glob.glob("report-py*.xml")
-        if report_files:
-            exit_code = combine_reports(
-                report_pattern="report-py*.xml", output_file="reports.xml")
-            if exit_code != 0:
-                error("Combining reports failed.")
-        else:
-            msg("No report files found to combine.")
+    return status
 
 
-def test(env, test_script, out_path, *args):
+
+def run_script(env, test_script, out_path, *args):
     dbg(env.name)
     # install the package
     env.cmd(["pip", "install", "-e", "."], err_lvl=qx.INFO, pretend=PRTND_LOGISTICS)
@@ -118,7 +124,7 @@ class CondaEnv:
         self._deletion_lock=True; # born protected, can create, but not delete.
 
         msg("Initializing conda environment setup...")
-        
+
         _base_pass = True
         try:
             _result = qx(['conda', 'info', '--json'],out_lvl=qx.TRACE,err_lvl=qx.INFO).stdout
@@ -131,11 +137,11 @@ class CondaEnv:
         if _base_pass:
             self._conda_script = os.path.join(_conda_prefix, 'etc', 'profile.d', 'conda.sh')
             _base_pass = os.path.exists(self._conda_script)
-        
-        if not _base_pass:    
+
+        if not _base_pass:
             error("Could not find conda setup script.  Exiting\n")
             exit(1)
-                   
+
         msg(f"conda init completed.")
 
     def cmd(self,cmd,**kwargs):
@@ -167,7 +173,7 @@ class CondaEnv:
 
     def remove(self):
         if os.path.exists(self._path):
-            if self._deletion_lock: 
+            if self._deletion_lock:
                 msg(f"Skipping rebuild for {self._name}.  Locked for deletion.")
                 return
             else:
@@ -179,7 +185,7 @@ class CondaEnv:
                     except subprocess.CalledProcessError as e:
                         warn(f"Warning: conda env remove failed: {e}")
                         print(e.stderr)
-                    
+
     def build(self):
         # Create the environment (only if it doesn't exist or is broken, or if rebuild is True)
         if not os.path.exists(self._path):
@@ -196,4 +202,5 @@ class CondaEnv:
 
 
 if __name__ == "__main__":
-    main(*sys.argv)
+    status = main(*sys.argv)
+    sys.exit(status)

@@ -1,6 +1,6 @@
 #!/bin/python3
 #D. Leonard 2022
-# A script to test strictdataclasses.
+# A script to test strictclasses.
 
 # MIT EXPAT license
 #
@@ -27,11 +27,12 @@
 ##########
 #  That's the legal version.  Generally using the method to inspire other scripts requires no reference, but credit for the approach is appreciated.
 #
+# Your existing imports...
 
 """Test a strictdataclass decorated object with or without a derived class and const or name checking"""
 
 import sys
-from strictdataclasses import strictdataclass
+from dsleonard_strictclasses import strictdataclass
 from dataclasses import dataclass, field
 from typing import ClassVar
 
@@ -81,7 +82,7 @@ class TestRunner:
             failure_element.text = formatted_traceback
             self._fail_flag = True
         self.test_cases.append(test_case)  # add the testcase to the list
-        
+
     def status(self):
         return not self._fail_flag
 
@@ -208,7 +209,7 @@ def make_testclass(const, names, use_derived,t:TestRunner):
         return(testclass(A_CONST_FIELD=20))
 
 def test(const, names:bool, use_derived:bool,t:TestRunner ):  # test a strictdataclass decorated object:
-    """ 
+    """
     Run tests on requested base or derived class with requested wrapper options
     """
     x = make_testclass(const, names, use_derived,t=t)

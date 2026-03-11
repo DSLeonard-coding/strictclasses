@@ -4,7 +4,7 @@
 # As far as I care, use any of these techniques as you wish.
 # I guess the file as a whole MIT expat extent it's mine to say so.
 
-from strictdataclasses import strictdataclass
+from dsleonard_strictclasses import strictdataclass
 from typing import ClassVar
 from dataclasses import dataclass, field, InitVar
 
@@ -116,7 +116,7 @@ class Vehicle_6:
     #Setter for all attributes:
     def __setattr__(self, name, value):
         if (name == "wheels") and (value <1):  # sanitize wheels here:
-            value=1  
+            value=1
         #if (name == something_else):
         #    ...
         print("set_attr")

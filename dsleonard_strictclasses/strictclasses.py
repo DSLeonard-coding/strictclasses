@@ -51,18 +51,18 @@ else:
 @dataclass_transform()
 def strictdataclass(in_cls=None, *args, **kwargs):
     """ The @strictdataclass decorator
-    
-    Provides full dataclass functionality and adds checks for writing to undeclared or const (all caps) 
-    class or instance attributes.  This includes prevention of shadowing class variables with instance variables 
-    of the same name.  Other checks could also be available if you live in the future. General wisdom is private 
-    enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their 
+
+    Provides full dataclass functionality and adds checks for writing to undeclared or const (all caps)
+    class or instance attributes.  This includes prevention of shadowing class variables with instance variables
+    of the same name.  Other checks could also be available if you live in the future. General wisdom is private
+    enforcement is fundamentally impossible though, based largely, it seems, on the independence of objects from their
     class.
-    
+
     Note: dataclasses provide uniform attribute declaration and initialization, comparison methods, etc.
-    
+
     Apply it like:
 
-        from strictclasses import strictdataclass
+        from dsleonard_strictclasses import strictdataclass
         from dataclasses import dataclass, field
         from typing import ClassVar
 
@@ -72,16 +72,16 @@ def strictdataclass(in_cls=None, *args, **kwargs):
                 MYCONST :  str = "Hello World"
                 _myprivatevar : int = field(init=True, default=0,compare=False,repr=false)
                 ...
-    
+
         #Optionally...
         @dataclass
         def MyDerivedClass(MyClass)
            ...
 
-    @strictcdataclass enforces that ALL class/instance variables must be declared in the @dataclass manner, 
-    using field to provide additional controls as needed.  It uses @dataclass to incorporate auto-generated __init__, 
-    and additional user initializations should be in __post_init__.  Writing your own __init__ will destroy the 
-    auto-generated init. Normally most simple initializations should be accomplished through the declaration, 
+    @strictcdataclass enforces that ALL class/instance variables must be declared in the @dataclass manner,
+    using field to provide additional controls as needed.  It uses @dataclass to incorporate auto-generated __init__,
+    and additional user initializations should be in __post_init__.  Writing your own __init__ will destroy the
+    auto-generated init. Normally most simple initializations should be accomplished through the declaration,
     which invokes the auto __init__ behavior.
 
     Arguments (<args>):...
@@ -89,22 +89,22 @@ def strictdataclass(in_cls=None, *args, **kwargs):
     strict_caps: bool   Check for assignment to UPERCASE attributes.  Defualt: False
     All other args are passed directly to dataclasses.dataclass() and are documented there.
     Only keyword args are accepted.
-    
-    
+
+
     Inheritance:
     It works, but derived class should only use the @dataclass decorator, probably with the same options for best luck.
     This is probably a bug, sort of.  But everything strictclass needs is inherited from the baseclass anyway.
-    
+
     Inheritance of behavior is basically forced, although it is probably possible to bypass instance variable checks by
     calling super(base,self).__setattr__(name,value) in __setattr__.  Class variable checks can't be bypassed easily.
-    
+
     """
     strict_args = {"strict_names": True, "strict_caps": False}
     _ID = int("ea00314cf7344ccc8065d6bdf89d60bf", 16)  # More unique than metaclass name
 
     def build_validate():
-        """ A function object to piecewise string-together the __setattr validator based on decorator args 
-        
+        """ A function object to piecewise string-together the __setattr validator based on decorator args
+
         Keeps extra runtime logic out of the validator.  This part is far easier in C++ :P"""
 
         funcstring = dedent("""
@@ -133,9 +133,9 @@ def strictdataclass(in_cls=None, *args, **kwargs):
             # Should consider using Final annotation instead of caps. (possible option)
             #
             funcstring += dedent(f"""
-            # 
+            #
                 if name.isupper():
-                    # Only allow one assignment to constants. 
+                    # Only allow one assignment to constants.
                     if (name in self.__dict__ ):
                         is_error=True
                     if is_error:
@@ -166,7 +166,7 @@ def strictdataclass(in_cls=None, *args, **kwargs):
 
     class StrictClass(type):
         """ Metaclass wrapper for the strictdataclass decorator
-        
+
         Input is a dataclass class object (not instance object and not raw class)"""
         #The metaclass __setattr__() sets/validates our decorated-class variables.
 

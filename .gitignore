@@ -6,3 +6,5 @@ __pycache__/
 .project
 *.html
 *.xml
+/uv.lock
+/dsleonard_strictclasses/version.py

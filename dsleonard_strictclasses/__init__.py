@@ -1,0 +1,1 @@
+from .strictclasses import strictdataclass
