@@ -1,3 +1,4 @@
+<!-- DOCTOC SKIP -->
 
 ## Motivation
 
